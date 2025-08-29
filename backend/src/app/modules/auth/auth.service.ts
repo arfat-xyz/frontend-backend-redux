@@ -7,7 +7,10 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { envVars } from "../../config/env";
 import AppError from "../../errorHelpers/AppError";
 import { sendEmail } from "../../utils/sendEmail";
-import { createNewAccessTokenWithRefreshToken } from "../../utils/userTokens";
+import {
+  createNewAccessTokenWithRefreshToken,
+  createUserTokens,
+} from "../../utils/userTokens";
 import { User } from "../user/user.model";
 import { IUser } from "../user/user.interface";
 
@@ -153,13 +156,47 @@ export const registerUser = async (
     throw new AppError(httpStatus.CONFLICT, "Email already exists");
   }
 
-  // Create user
   const newUser = await User.create(payload);
   const safeUser = await User.findById(newUser._id);
-  return safeUser;
+  if (!safeUser) {
+    throw new AppError(httpStatus.CONFLICT, "Email already exists");
+  }
+  const userTokens = createUserTokens(safeUser);
+
+  return {
+    accessToken: userTokens.accessToken,
+    refreshToken: userTokens.refreshToken,
+    user: safeUser,
+  };
+};
+
+const credentialsLogin = async (payload: Partial<IUser>) => {
+  const { email, password } = payload;
+
+  const isUserExist = await User.findOne({ email }).select("+password");
+
+  if (!isUserExist) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Email does not exist");
+  }
+
+  const isPasswordMatched = await isUserExist.matchPassword(password as string);
+
+  if (!isPasswordMatched) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Incorrect Password");
+  }
+  const userTokens = createUserTokens(isUserExist);
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { password: pass, ...rest } = isUserExist.toObject();
+
+  return {
+    accessToken: userTokens.accessToken,
+    refreshToken: userTokens.refreshToken,
+    user: rest,
+  };
 };
 export const AuthServices = {
-  // credentialsLogin,
+  credentialsLogin,
   getNewAccessToken,
   changePassword,
   setPassword,

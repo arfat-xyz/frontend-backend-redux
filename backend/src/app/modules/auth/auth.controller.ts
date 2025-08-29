@@ -8,22 +8,27 @@ import AppError from "../../errorHelpers/AppError";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { setAuthCookie } from "../../utils/setCookie";
-import { createUserTokens } from "../../utils/userTokens";
 import { AuthServices } from "./auth.service";
 
-const credentialsLogin = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    // const loginInfo = await AuthServices.credentialsLogin(req.body)
-    // res.cookie("accessToken", loginInfo.accessToken, {
-    //     httpOnly: true,
-    //     secure: false
-    // })
-    // res.cookie("refreshToken", loginInfo.refreshToken, {
-    //     httpOnly: true,
-    //     secure: false,
-    // })
-  }
-);
+const credentialsLogin = catchAsync(async (req: Request, res: Response) => {
+  const { accessToken, refreshToken, ...loginInfo } =
+    await AuthServices.credentialsLogin(req.body);
+
+  res.cookie("accessToken", refreshToken, {
+    httpOnly: true,
+    secure: envVars.NODE_ENV !== "development",
+  });
+  res.cookie("refreshToken", accessToken, {
+    httpOnly: true,
+    secure: envVars.NODE_ENV !== "development",
+  });
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Login Successfully",
+    data: loginInfo,
+  });
+});
 const getNewAccessToken = catchAsync(async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken;
   if (!refreshToken) {
@@ -135,13 +140,22 @@ const forgotPassword = catchAsync(
   }
 );
 const registerUser = catchAsync(async (req: Request, res: Response) => {
-  const result = await AuthServices.registerUser(req.body);
+  const { accessToken, refreshToken, ...loginInfo } =
+    await AuthServices.registerUser(req.body);
 
+  res.cookie("accessToken", refreshToken, {
+    httpOnly: true,
+    secure: envVars.NODE_ENV !== "development",
+  });
+  res.cookie("refreshToken", accessToken, {
+    httpOnly: true,
+    secure: envVars.NODE_ENV !== "development",
+  });
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: "User registered Successfully",
-    data: result,
+    data: loginInfo,
   });
 });
 

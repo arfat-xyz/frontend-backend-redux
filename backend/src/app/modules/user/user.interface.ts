@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Model, Types } from "mongoose";
 
 export enum Role {
   SUPER_ADMIN = "SUPER_ADMIN",
@@ -20,3 +20,8 @@ export interface IUser {
   role: Role;
   createdAt?: Date;
 }
+export interface IUserMethods {
+  matchPassword(enteredPassword: string): Promise<boolean>;
+}
+// Define the model type to include instance methods
+export type IUserModel = Model<IUser, {}, IUserMethods>;

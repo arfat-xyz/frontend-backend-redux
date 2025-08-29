@@ -1,8 +1,8 @@
 import { model, Schema } from "mongoose";
-import { IUser, Role } from "./user.interface";
+import { IUser, IUserMethods, IUserModel, Role } from "./user.interface";
 import bcryptjs from "bcryptjs";
 
-const userSchema = new Schema<IUser>(
+const userSchema = new Schema<IUser, IUserModel, IUserMethods>(
   {
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
@@ -32,4 +32,10 @@ userSchema.pre("save", async function (next) {
   this.password = await bcryptjs.hash(this.password, salt);
 });
 
-export const User = model<IUser>("User", userSchema);
+userSchema.methods.matchPassword = async function (enteredPassword: string) {
+  if (!this.password) return false;
+  return await bcryptjs.compare(enteredPassword, this.password);
+};
+
+// Use the typed UserModel in the model export
+export const User = model<IUser, IUserModel>("User", userSchema);

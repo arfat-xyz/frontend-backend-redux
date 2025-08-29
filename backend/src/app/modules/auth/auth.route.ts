@@ -12,7 +12,11 @@ router.post(
   validateRequest(AuthValidatorSchemas.registerUserSchema),
   AuthControllers.registerUser
 );
-// router.post("/login", AuthControllers.credentialsLogin);
+router.post(
+  "/login",
+  validateRequest(AuthValidatorSchemas.loginUserSchema),
+  AuthControllers.credentialsLogin
+);
 // router.post("/refresh-token", AuthControllers.getNewAccessToken);
 // router.post("/logout", AuthControllers.logout);
 // router.post(

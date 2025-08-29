@@ -22,4 +22,12 @@ export const registerUserSchema = z.object({
       "Password must contain at least one special character"
     ),
 });
-export const AuthValidatorSchemas = { registerUserSchema };
+
+const loginUserSchema = z.object({
+  email: emailValidator("Email")
+    .min(1, "Email is required")
+    .max(255, "Email must be less than 255 characters"),
+
+  password: stringValidator("Password").min(1, "Password is required"),
+});
+export const AuthValidatorSchemas = { registerUserSchema, loginUserSchema };
