@@ -1,8 +1,9 @@
 import { createBrowserRouter } from "react-router";
 import App from "./App";
-import Home from "./page/Home";
-import About from "./page/About";
-import SingleBlogs from "./page/SingleBlogs";
+import Home from "./components/page/Home";
+import About from "./components/page/About";
+import SingleBlogs from "./components/page/SingleBlogs";
+import { Counter } from "./components/page/Counter";
 
 export const router = createBrowserRouter([
   {
@@ -11,6 +12,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: Home },
       { path: "about", Component: About },
+      { path: "counter", Component: Counter },
       {
         path: "blogs/:slug",
         // loader: async ({ params }) => {

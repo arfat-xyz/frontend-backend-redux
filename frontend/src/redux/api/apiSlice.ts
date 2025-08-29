@@ -1,0 +1,14 @@
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+export const api = createApi({
+  reducerPath: "api",
+  baseQuery: fetchBaseQuery({ baseUrl: `/api` }),
+  tagTypes: ["Comment"],
+  endpoints: () => ({}),
+});
+// export const {
+//   useGetProductsQuery,
+//   useGetSingleProductQuery,
+//   usePostCommentMutation,
+//   useGetCommentsQuery,
+// } = api;
+export default api;
