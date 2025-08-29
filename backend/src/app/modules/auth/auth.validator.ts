@@ -1,5 +1,9 @@
-import z, { string } from "zod";
-import { emailValidator, stringValidator } from "../../validators";
+import z from "zod";
+import {
+  emailValidator,
+  passwordValidator,
+  stringValidator,
+} from "../../validators";
 
 export const registerUserSchema = z.object({
   email: emailValidator("Email")
@@ -11,16 +15,7 @@ export const registerUserSchema = z.object({
     .max(100, "Name must be less than 100 characters")
     .regex(/^[a-zA-Z\s]+$/, "Name can only contain letters and spaces"),
 
-  password: stringValidator("Password")
-    .min(8, "Password must be at least 8 characters long")
-    .max(50, "Password must be less than 50 characters")
-    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[0-9]/, "Password must contain at least one number")
-    .regex(
-      /[^a-zA-Z0-9]/,
-      "Password must contain at least one special character"
-    ),
+  password: passwordValidator("Password"),
 });
 
 const loginUserSchema = z.object({
@@ -30,4 +25,29 @@ const loginUserSchema = z.object({
 
   password: stringValidator("Password").min(1, "Password is required"),
 });
-export const AuthValidatorSchemas = { registerUserSchema, loginUserSchema };
+const forgetPasswordSchema = z.object({
+  email: emailValidator("Email")
+    .min(1, "Email is required")
+    .max(255, "Email must be less than 255 characters"),
+});
+
+const resetPasswordSchema = z.object({
+  id: stringValidator("ID").min(1, "ID is required"), // Ensure the ID is not empty
+  newPassword: passwordValidator("New Password"),
+});
+
+const changePasswordSchema = z.object({
+  oldPassword: stringValidator("Old Password").min(
+    1,
+    "Old Password is required"
+  ),
+
+  newPassword: passwordValidator("New Password"),
+});
+export const AuthValidatorSchemas = {
+  registerUserSchema,
+  loginUserSchema,
+  forgetPasswordSchema,
+  resetPasswordSchema,
+  changePasswordSchema,
+};

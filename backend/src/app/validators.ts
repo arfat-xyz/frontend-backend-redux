@@ -42,3 +42,15 @@ export const arrayValidator = <T>(fieldName: string, schema: z.ZodType<T>) =>
     invalid_type_error: `${fieldName} must be an array`,
     required_error: `${fieldName} is required`,
   });
+
+export const passwordValidator = (fieldName: string) =>
+  stringValidator(fieldName)
+    .min(8, "Password must be at least 8 characters long")
+    .max(50, "Password must be less than 50 characters")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[0-9]/, "Password must contain at least one number")
+    .regex(
+      /[^a-zA-Z0-9]/,
+      "Password must contain at least one special character"
+    );

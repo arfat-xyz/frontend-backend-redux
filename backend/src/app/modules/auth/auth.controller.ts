@@ -14,21 +14,31 @@ const credentialsLogin = catchAsync(async (req: Request, res: Response) => {
   const { accessToken, refreshToken, ...loginInfo } =
     await AuthServices.credentialsLogin(req.body);
 
-  res.cookie("accessToken", refreshToken, {
+  // Set cookies
+  res.cookie("accessToken", accessToken, {
     httpOnly: true,
     secure: envVars.NODE_ENV !== "development",
   });
-  res.cookie("refreshToken", accessToken, {
+  res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
     secure: envVars.NODE_ENV !== "development",
   });
+
+  // Prepare data for response
+  const data: Record<string, unknown> = { ...loginInfo };
+  if (envVars.NODE_ENV === "development") {
+    data.accessToken = accessToken;
+    data.refreshToken = refreshToken;
+  }
+
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: "Login Successfully",
-    data: loginInfo,
+    data,
   });
 });
+
 const getNewAccessToken = catchAsync(async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken;
   if (!refreshToken) {
@@ -55,90 +65,70 @@ const getNewAccessToken = catchAsync(async (req: Request, res: Response) => {
     data: tokenInfo,
   });
 });
-const logout = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    res.clearCookie("accessToken", {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-    });
-    res.clearCookie("refreshToken", {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-    });
+const logout = catchAsync(async (_req: Request, res: Response) => {
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+  });
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+  });
 
-    sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.OK,
-      message: "User Logged Out Successfully",
-      data: null,
-    });
-  }
-);
-const changePassword = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    const newPassword = req.body.newPassword;
-    const oldPassword = req.body.oldPassword;
-    const decodedToken = req.user;
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "User Logged Out Successfully",
+    data: null,
+  });
+});
+const changePassword = catchAsync(async (req: Request, res: Response) => {
+  const newPassword = req.body.newPassword;
+  const oldPassword = req.body.oldPassword;
+  const decodedToken = req.user;
 
-    await AuthServices.changePassword(
-      oldPassword,
-      newPassword,
-      decodedToken as JwtPayload
-    );
+  await AuthServices.changePassword(
+    oldPassword,
+    newPassword,
+    decodedToken as JwtPayload
+  );
 
-    sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.OK,
-      message: "Password Changed Successfully",
-      data: null,
-    });
-  }
-);
-const resetPassword = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    const decodedToken = req.user;
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Password Changed Successfully",
+    data: null,
+  });
+});
+const resetPassword = catchAsync(async (req: Request, res: Response) => {
+  const decodedToken = req.user;
+  const result = await AuthServices.resetPassword(
+    req.body,
+    decodedToken as JwtPayload
+  );
+  console.log(envVars.NODE_ENV !== "development", result);
 
-    await AuthServices.resetPassword(req.body, decodedToken as JwtPayload);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Password Changed Successfully",
+    data: envVars.NODE_ENV !== "development" ? null : result,
+  });
+});
+const forgotPassword = catchAsync(async (req: Request, res: Response) => {
+  const { email } = req.body;
 
-    sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.OK,
-      message: "Password Changed Successfully",
-      data: null,
-    });
-  }
-);
-const setPassword = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    const decodedToken = req.user as JwtPayload;
-    const { password } = req.body;
+  const result = await AuthServices.forgotPassword(email);
 
-    await AuthServices.setPassword(decodedToken.userId, password);
-
-    sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.OK,
-      message: "Password Changed Successfully",
-      data: null,
-    });
-  }
-);
-const forgotPassword = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    const { email } = req.body;
-
-    await AuthServices.forgotPassword(email);
-
-    sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.OK,
-      message: "Email Sent Successfully",
-      data: null,
-    });
-  }
-);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Email Sent Successfully",
+    data: envVars.NODE_ENV !== "development" ? null : result,
+  });
+});
 const registerUser = catchAsync(async (req: Request, res: Response) => {
   const { accessToken, refreshToken, ...loginInfo } =
     await AuthServices.registerUser(req.body);
@@ -164,7 +154,6 @@ export const AuthControllers = {
   getNewAccessToken,
   logout,
   resetPassword,
-  setPassword,
   forgotPassword,
   changePassword,
   registerUser,

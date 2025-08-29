@@ -16,7 +16,6 @@ export interface IUser {
   picture?: string;
   address?: string;
   isDeleted?: string;
-  isVerified?: boolean;
   role: Role;
   createdAt?: Date;
 }

@@ -16,7 +16,6 @@ const userSchema = new Schema<IUser, IUserModel, IUserMethods>(
     picture: { type: String, required: false },
     address: { type: String, required: false },
     isDeleted: { type: Boolean, default: false },
-    isVerified: { type: Boolean, default: false },
   },
   {
     timestamps: true,
