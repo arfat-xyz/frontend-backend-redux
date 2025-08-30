@@ -1,15 +1,17 @@
 import { configureStore } from "@reduxjs/toolkit";
 import counterReducer from "./counter/counterSlice";
+import authReducer from "./auth/authSlice";
 import { logger } from "./middlewares/logger";
-import api from "./api/apiSlice";
+import apiSlice from "./api/apiSlice";
 
 export const store = configureStore({
   reducer: {
     counter: counterReducer,
-    [api.reducerPath]: api.reducer,
+    [apiSlice.reducerPath]: apiSlice.reducer,
+    auth: authReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat([api.middleware, logger]),
+    getDefaultMiddleware().concat([apiSlice.middleware, logger]),
   devTools: true,
 });
 

@@ -20,13 +20,26 @@ const userSchema = new Schema<IUser, IUserModel, IUserMethods>(
   {
     timestamps: true,
     versionKey: false,
+    toJSON: {
+      virtuals: true,
+      transform(doc, ret) {
+        ret.id = ret._id.toString(); // rename _id -> id
+        return ret;
+      },
+    },
+    toObject: {
+      virtuals: true,
+      transform(doc, ret) {
+        ret.id = ret._id.toString();
+        return ret;
+      },
+    },
   }
 );
 
 userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) {
-    return next();
-  }
+  if (!this.isModified("password")) return next();
+
   const salt = await bcryptjs.genSalt(10);
   this.password = await bcryptjs.hash(this.password, salt);
 });
@@ -36,5 +49,4 @@ userSchema.methods.matchPassword = async function (enteredPassword: string) {
   return await bcryptjs.compare(enteredPassword, this.password);
 };
 
-// Use the typed UserModel in the model export
 export const User = model<IUser, IUserModel>("User", userSchema);

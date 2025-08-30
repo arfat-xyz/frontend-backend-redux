@@ -4,10 +4,10 @@ export enum Role {
   SUPER_ADMIN = "SUPER_ADMIN",
   ADMIN = "ADMIN",
   USER = "USER",
-  GUIDE = "GUIDE",
 }
 
 export interface IUser {
+  id?: string; // add id as optional
   _id?: Types.ObjectId;
   name: string;
   email: string;
@@ -18,6 +18,7 @@ export interface IUser {
   isDeleted?: string;
   role: Role;
   createdAt?: Date;
+  updatedAt?: Date;
 }
 export interface IUserMethods {
   matchPassword(enteredPassword: string): Promise<boolean>;
