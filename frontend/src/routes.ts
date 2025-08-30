@@ -1,15 +1,14 @@
 import { createBrowserRouter } from "react-router";
-import App from "./App";
 import Home from "./components/page/Home";
 import About from "./components/page/About";
 import SingleBlogs from "./components/page/SingleBlogs";
 import { Counter } from "./components/page/Counter";
-import { AuthLayer } from "./layout/authLayout";
 import { LoginForm } from "./components/page/Login";
 import { RegisterForm } from "./components/page/Register";
-import UserDashboard from "./layout/UserDashboard";
 import PublicLayout from "./layout/PublicLayout";
-import DashboardLayout from "./layout/DashboardLayout";
+import DashboardLayout from "./components/dashboard/DashboardLayout";
+import Profile from "./components/page/user/Profile";
+import Dashboard from "./components/page/user/Dashboard";
 
 export const router = createBrowserRouter([
   {
@@ -57,7 +56,11 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "dashboard",
-        Component: UserDashboard,
+        Component: Dashboard,
+      },
+      {
+        path: "profile",
+        Component: Profile,
       },
     ],
   },

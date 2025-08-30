@@ -1,177 +1,180 @@
 "use client";
 
-import type React from "react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useNavigate } from "react-router";
+import { Loader2 } from "lucide-react";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Mail, Lock, User } from "lucide-react";
 
-interface RegisterFormProps {
-  onToggleMode?: () => void;
-}
+import { emailValidator, registerSchema, stringValidator } from "@/validators";
+import { useRegisterMutation } from "@/redux/auth/userApiSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { setCredentials } from "@/redux/auth/authSlice";
+import { cn } from "@/lib/utils";
+import { getErrorMessage } from "@/utils/errorHandling";
 
-export function RegisterForm({ onToggleMode }: RegisterFormProps) {
-  // const { register, isLoading } = useAuth()
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+type RegisterFormInputs = yup.InferType<typeof registerSchema>;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
+export function RegisterForm() {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { userInfo } = useAppSelector((state) => state.auth);
 
-    if (!name || !email || !password || !confirmPassword) {
-      setError("Please fill in all fields");
-      return;
+  const [registerUser, { isLoading }] = useRegisterMutation();
+
+  // ✅ Initialize form
+  const form = useForm<RegisterFormInputs>({
+    resolver: yupResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+    },
+  });
+
+  useEffect(() => {
+    if (userInfo?.id) {
+      navigate("/");
     }
+  }, [userInfo, navigate]);
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters long");
-      return;
-    }
-
+  // ✅ Submit handler
+  const onSubmit = async (data: RegisterFormInputs) => {
     try {
-      // await register(email, password, name)
+      const result = await registerUser(data).unwrap();
+      console.log({ result });
+      dispatch(setCredentials(result?.data?.user));
+      navigate("/");
     } catch (err) {
-      setError("Registration failed. Please try again.");
+      console.error("Registration failed:", err);
+
+      form.setError("root", {
+        message: getErrorMessage(err) || "Something went wrong, try again",
+      });
     }
   };
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold text-center">
-          Create account
-        </CardTitle>
-        <CardDescription className="text-center">
-          Enter your information to create your account
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
+    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+      <div className="w-full max-w-sm">
+        <div className={cn("flex flex-col gap-6")}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Create Account</CardTitle>
+              <CardDescription>
+                Please fill in your details to register
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-6"
+                >
+                  {/* Name Field */}
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="John Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-          <div className="space-y-2">
-            <Label htmlFor="name">Full Name</Label>
-            <div className="relative">
-              <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="name"
-                type="text"
-                placeholder="Enter your full name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="pl-10"
-                // disabled={isLoading}
-                required
-              />
-            </div>
-          </div>
+                  {/* Email Field */}
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input placeholder="you@example.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="pl-10"
-                // disabled={isLoading}
-                required
-              />
-            </div>
-          </div>
+                  {/* Password Field */}
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="password"
+                            placeholder="********"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="password"
-                type="password"
-                placeholder="Create a password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pl-10"
-                // disabled={isLoading}
-                required
-              />
-            </div>
-          </div>
+                  {/* Submit Button */}
+                  <Button type="submit" disabled={isLoading} className="w-full">
+                    {isLoading && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
+                    Sign Up
+                  </Button>
 
-          <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="pl-10"
-                // disabled={isLoading}
-                required
-              />
-            </div>
-          </div>
-        </CardContent>
+                  {/* Root Error */}
+                  {form.formState.errors.root && (
+                    <p className="text-sm text-red-500">
+                      {form.formState.errors.root.message}
+                    </p>
+                  )}
+                </form>
+              </Form>
 
-        <CardFooter className="flex flex-col space-y-4">
-          <Button type="submit" className="w-full" disabled={false}>
-            {false ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating account...
-              </>
-            ) : (
-              "Create account"
-            )}
-          </Button>
-
-          {onToggleMode && (
-            <div className="text-center text-sm">
-              <span className="text-muted-foreground">
-                Already have an account?{" "}
-              </span>
-              <Button
-                type="button"
-                variant="link"
-                className="p-0 h-auto font-semibold"
-                onClick={onToggleMode}
-                // disabled={isLoading}
-              >
-                Sign in
-              </Button>
-            </div>
-          )}
-        </CardFooter>
-      </form>
-    </Card>
+              {/* Login Redirect */}
+              <div className="text-center text-sm mt-4">
+                <span className="text-muted-foreground">
+                  Already have an account?{" "}
+                </span>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="p-0 h-auto font-semibold"
+                  onClick={() => navigate(`/login`)}
+                  disabled={isLoading}
+                >
+                  Log in
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
   );
 }

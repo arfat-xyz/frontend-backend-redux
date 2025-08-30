@@ -14,7 +14,24 @@ export const userApiSlice = apiSlice.injectEndpoints({
         body: data,
       }),
     }),
+    register: builder.mutation<
+      TResponse<{ user: IUser }>,
+      Pick<IUser, "email" | "password">
+    >({
+      query: (data) => ({
+        url: `/auth/register`,
+        method: "POST",
+        body: data,
+      }),
+    }),
+    logout: builder.mutation<TResponse<null>, void>({
+      query: () => ({
+        url: `/auth/logout`,
+        method: "POST",
+      }),
+    }),
   }),
 });
 
-export const { useLoginMutation } = userApiSlice;
+export const { useLoginMutation, useRegisterMutation, useLogoutMutation } =
+  userApiSlice;

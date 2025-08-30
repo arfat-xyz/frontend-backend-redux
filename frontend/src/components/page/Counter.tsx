@@ -12,8 +12,8 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { decrement, increment, reset } from "@/redux/counter/counterSlice";
 
 export function Counter() {
-  const count = useAppSelector((state) => state.counter.value);
   const dispatch = useAppDispatch();
+  const count = useAppSelector((state) => state.counter.value);
 
   return (
     <Card className="w-full max-w-sm mx-auto">
