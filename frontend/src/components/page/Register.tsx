@@ -25,12 +25,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import { emailValidator, registerSchema, stringValidator } from "@/validators";
+import { emailValidator, stringValidator } from "@/validators";
 import { useRegisterMutation } from "@/redux/auth/userApiSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setCredentials } from "@/redux/auth/authSlice";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/utils/errorHandling";
+import { registerSchema } from "@/validators/user";
 
 type RegisterFormInputs = yup.InferType<typeof registerSchema>;
 

@@ -9,6 +9,8 @@ import PublicLayout from "./layout/PublicLayout";
 import DashboardLayout from "./components/dashboard/DashboardLayout";
 import Profile from "./components/page/user/Profile";
 import Dashboard from "./components/page/user/Dashboard";
+import { ForgotPasswordForm } from "./components/page/ForgetPassword";
+import { ResetPasswordForm } from "./components/page/ResetPassword";
 
 export const router = createBrowserRouter([
   {
@@ -47,6 +49,14 @@ export const router = createBrowserRouter([
       {
         path: "/register",
         Component: RegisterForm,
+      },
+      {
+        path: "/forget-password",
+        Component: ForgotPasswordForm,
+      },
+      {
+        path: "/reset-password",
+        Component: ResetPasswordForm,
       },
     ],
   },

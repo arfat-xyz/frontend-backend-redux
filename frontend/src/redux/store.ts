@@ -7,9 +7,9 @@ import apiSlice from "./api/apiSlice";
 
 export const store = configureStore({
   reducer: {
-    counter: counterReducer,
     [apiSlice.reducerPath]: apiSlice.reducer,
     auth: authReducer,
+    counter: counterReducer,
     theme: themeReducer,
   },
   middleware: (getDefaultMiddleware) =>

@@ -26,12 +26,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import { loginSchema } from "@/validators";
 import { useLoginMutation } from "@/redux/auth/userApiSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setCredentials } from "@/redux/auth/authSlice";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/utils/errorHandling";
+import { loginSchema } from "@/validators/user";
 
 type LoginFormInputs = yup.InferType<typeof loginSchema>;
 
@@ -60,7 +60,7 @@ export function LoginForm() {
   // ✅ Submit handler
   const onSubmit = async (data: LoginFormInputs) => {
     try {
-      const result = await login(data).unwrap();  
+      const result = await login(data).unwrap();
       dispatch(setCredentials(result?.data?.user));
     } catch (err) {
       console.error("Login failed:", err);
@@ -138,6 +138,17 @@ export function LoginForm() {
                   )}
                 </form>
               </Form>{" "}
+              <div className="flex flex-col gap-2 text-sm text-right">
+                <Button
+                  type="button"
+                  variant="link"
+                  className="p-0 h-auto font-semibold"
+                  onClick={() => navigate("/forget-password")}
+                  disabled={isLoading}
+                >
+                  Forgot Password?
+                </Button>
+              </div>
               {/* Register Redirect */}
               <div className="text-center text-sm">
                 <span className="text-muted-foreground">

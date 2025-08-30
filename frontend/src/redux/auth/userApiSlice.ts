@@ -30,8 +30,38 @@ export const userApiSlice = apiSlice.injectEndpoints({
         method: "POST",
       }),
     }),
+    forgetPassword: builder.mutation<TResponse<null>, Pick<IUser, "email">>({
+      query: (data) => ({
+        url: `/auth/forgot-password`,
+        method: "POST",
+
+        body: data,
+      }),
+    }),
+    resetPassword: builder.mutation<
+      TResponse<null>,
+      {
+        newPassword: string;
+        id: string;
+        token: string;
+      }
+    >({
+      query: (data) => ({
+        url: `/auth/reset-password`,
+        method: "POST",
+        headers: {
+          authorization: data.token,
+        },
+        body: data,
+      }),
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useLogoutMutation } =
-  userApiSlice;
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useLogoutMutation,
+  useForgetPasswordMutation,
+  useResetPasswordMutation,
+} = userApiSlice;

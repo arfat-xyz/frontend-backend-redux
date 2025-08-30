@@ -36,13 +36,7 @@ const resetPassword = async (
   if (!isUserExist) {
     throw new AppError(401, "User does not exist");
   }
-
-  const hashedPassword = await bcryptjs.hash(
-    payload.newPassword,
-    Number(envVars.BCRYPT_SALT_ROUND)
-  );
-
-  isUserExist.password = hashedPassword;
+  isUserExist.password = payload?.newPassword;
 
   return await isUserExist.save();
 };
